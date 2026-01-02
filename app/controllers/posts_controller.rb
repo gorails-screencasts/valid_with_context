@@ -23,19 +23,31 @@ class PostsController < ApplicationController
   def create
     @post = Post.new(post_params)
 
-    if @post.save
-      redirect_to @post, notice: "Post was successfully created."
+    if params[:publish]
+      if @post.publish
+        redirect_to @post, notice: "Post published"
+      else
+        render :new, status: :unprocessable_entity
+      end
     else
-      render :new, status: :unprocessable_entity
+      @post.save
+      redirect_to @post, notice: "Draft saved"
     end
   end
 
   # PATCH/PUT /posts/1 or /posts/1.json
   def update
-    if @post.update(post_params)
-      redirect_to @post, notice: "Post was successfully updated.", status: :see_other
+    @post.assign_attributes(post_params)
+
+    if params[:publish]
+      if @post.publish
+        redirect_to @post, notice: "Post published"
+      else
+        render :edit, status: :unprocessable_entity
+      end
     else
-      render :edit, status: :unprocessable_entity
+      @post.save
+      redirect_to @post, notice: "Draft updated"
     end
   end
 
